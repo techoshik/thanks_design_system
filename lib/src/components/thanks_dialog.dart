@@ -54,6 +54,9 @@ class ThanksDialogAction {
 abstract final class ThanksDialog {
   /// Shows a themed dialog with an optional message or custom [content].
   ///
+  /// Resolves the presentation context through [context] if provided, or defaults
+  /// to [ThanksNavigator.currentContext].
+  ///
   /// **Header actions**: supply [headerLeading] and/or [headerActions] to show
   /// a structured header with a geometrically centered [title], a leading
   /// widget (e.g. a [CloseButton]) pinned to the left, and trailing action
@@ -70,6 +73,8 @@ abstract final class ThanksDialog {
   /// );
   /// ```
   static Future<T?> show<T>({
+    BuildContext? context,
+    bool useRootNavigator = false,
     String? title,
     String? message,
     Widget? content,
@@ -88,11 +93,11 @@ abstract final class ThanksDialog {
       'Use message or content, not both.',
     );
 
-    final context = ThanksNavigator.currentContext;
-    if (context == null) {
+    final effectiveContext = context ?? ThanksNavigator.currentContext;
+    if (effectiveContext == null) {
       assert(
         false,
-        'ThanksDialog requires a configured ThanksNavigator with an active context.',
+        'ThanksDialog requires a configured ThanksNavigator with an active context, or a non-null context argument.',
       );
       return Future<T?>.value(null);
     }
@@ -100,18 +105,10 @@ abstract final class ThanksDialog {
     final hasHeaderExtras = headerLeading != null || headerActions.isNotEmpty;
 
     return showDialog<T>(
-      context: context,
+      context: effectiveContext,
       barrierDismissible: barrierDismissible,
+      useRootNavigator: useRootNavigator,
       builder: (dialogContext) {
-        final body = content == null
-            ? (message == null ? null : Text(message))
-            : ThanksCard(
-                variant: ThanksCardVariant.filledOutlined,
-                padding: contentCardPadding,
-                margin: ThanksCardSpacing.none,
-                radius: .small,
-                child: content,
-              );
         final actionWidgets = actions.isEmpty
             ? null
             : [
@@ -177,7 +174,21 @@ abstract final class ThanksDialog {
               title: titleWidget,
               titlePadding: titlePadding,
               contentPadding: contentPadding ?? ThanksSpacing.insetMedium,
-              content: body,
+              content: Column(
+                mainAxisSize: .min,
+                crossAxisAlignment: .stretch,
+                children: [
+                  if (message != null) Text(message),
+                  if (content != null)
+                    ThanksCard(
+                      variant: ThanksCardVariant.filledOutlined,
+                      padding: contentCardPadding,
+                      margin: ThanksCardSpacing.none,
+                      radius: .small,
+                      child: content,
+                    ),
+                ],
+              ),
               actionsPadding: actionWidgets == null
                   ? .zero
                   : content == null
@@ -193,6 +204,8 @@ abstract final class ThanksDialog {
 
   /// Shows a standard two-action confirmation dialog without requiring context.
   static Future<bool> confirm({
+    BuildContext? context,
+    bool useRootNavigator = false,
     String? title,
     required String message,
     String confirmLabel = 'Confirm',
@@ -202,6 +215,8 @@ abstract final class ThanksDialog {
     FitSize maxFitSize = FitSize.mobile,
   }) async {
     final result = await show<bool>(
+      context: context,
+      useRootNavigator: useRootNavigator,
       title: title,
       message: message,
       barrierDismissible: barrierDismissible,
@@ -228,6 +243,8 @@ abstract final class ThanksDialog {
 
   /// Shows a single-action dialog for an acknowledgement message without requiring context.
   static Future<void> notice({
+    BuildContext? context,
+    bool useRootNavigator = false,
     String? title,
     required String message,
     String acknowledgeLabel = 'OK',
@@ -235,6 +252,8 @@ abstract final class ThanksDialog {
     FitSize maxFitSize = FitSize.mobile,
   }) {
     return show<void>(
+      context: context,
+      useRootNavigator: useRootNavigator,
       title: title,
       message: message,
       barrierDismissible: barrierDismissible,
@@ -250,21 +269,24 @@ abstract final class ThanksDialog {
 
   /// Shows a draggable modal bottom sheet containing [child] without requiring context.
   static Future<T?> showBottomSheet<T>({
+    BuildContext? context,
+    bool useRootNavigator = false,
     required Widget child,
     double initialSize = 0.7,
     double minSize = 0.4,
     double maxSize = 0.95,
   }) {
-    final context = ThanksNavigator.currentContext;
-    if (context == null) {
+    final effectiveContext = context ?? ThanksNavigator.currentContext;
+    if (effectiveContext == null) {
       assert(
         false,
-        'ThanksDialog requires a configured ThanksNavigator with an active context.',
+        'ThanksDialog requires a configured ThanksNavigator with an active context, or a non-null context argument.',
       );
       return Future<T?>.value(null);
     }
     return showModalBottomSheet<T>(
-      context: context,
+      context: effectiveContext,
+      useRootNavigator: useRootNavigator,
       isScrollControlled: true,
       useSafeArea: true,
       builder: (_) => DraggableScrollableSheet(

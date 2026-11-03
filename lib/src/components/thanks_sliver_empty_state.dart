@@ -70,13 +70,8 @@ class ThanksSliverEmptyState extends StatelessWidget {
 
     final effectiveSubtitleStyle =
         subtitleStyle ??
-        textTheme.bodyMedium?.copyWith(
-          color: thanksTheme.textSecondary,
-        ) ??
-        TextStyle(
-          fontSize: 14,
-          color: thanksTheme.textSecondary,
-        );
+        textTheme.bodyMedium?.copyWith(color: thanksTheme.textSecondary) ??
+        TextStyle(fontSize: 14, color: thanksTheme.textSecondary);
 
     return SliverFillRemaining(
       hasScrollBody: false,
@@ -89,7 +84,7 @@ class ThanksSliverEmptyState extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                if (icon != null) icon!,
+                ?icon,
                 if (icon != null &&
                     (title != null || subtitle != null || action != null))
                   ThanksSpacing.spaceMedium,
@@ -109,7 +104,7 @@ class ThanksSliverEmptyState extends StatelessWidget {
                 if (action != null &&
                     (icon != null || title != null || subtitle != null))
                   const SizedBox(height: 20),
-                if (action != null) action!,
+                ?action,
               ],
             ),
           ),

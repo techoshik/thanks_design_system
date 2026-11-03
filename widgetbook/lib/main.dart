@@ -4,6 +4,7 @@ import 'package:widgetbook/widgetbook.dart';
 
 import 'directories/components/button_use_cases.dart';
 import 'directories/components/card_use_cases.dart';
+import 'directories/components/dialog_use_cases.dart';
 import 'directories/components/thanks_pill_selector_use_cases.dart';
 import 'directories/components/thanks_disclosure_card_use_cases.dart';
 import 'directories/components/sliver_state_use_cases.dart';
@@ -23,6 +24,16 @@ class ThanksWidgetbookApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Widgetbook.material(
+      appBuilder: (context, child) {
+        return MaterialApp(
+          navigatorKey: ThanksNavigator.navigatorKey,
+          theme: ThanksTheme.light(),
+          debugShowCheckedModeBanner: false,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          supportedLocales: const [Locale('en'), Locale('en', 'US')],
+          home: Material(child: child),
+        );
+      },
       directories: [
         WidgetbookCategory(
           name: 'Foundations',
@@ -138,6 +149,19 @@ class ThanksWidgetbookApp extends StatelessWidget {
                 ),
               ],
             ),
+            WidgetbookComponent(
+              name: 'ThanksDialog',
+              useCases: [
+                WidgetbookUseCase(
+                  name: 'Playground (Strict maxFitSize)',
+                  builder: dialogPlaygroundUseCase,
+                ),
+                WidgetbookUseCase(
+                  name: 'Tablet Form (800px)',
+                  builder: dialogTabletFormUseCase,
+                ),
+              ],
+            ),
           ],
         ),
         WidgetbookCategory(
@@ -164,6 +188,10 @@ class ThanksWidgetbookApp extends StatelessWidget {
         ),
       ],
       addons: [
+        LocalizationAddon(
+          locales: const [Locale('en', 'US'), Locale('en')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        ),
         ThemeAddon<ThemeData>(
           themes: [
             WidgetbookTheme(

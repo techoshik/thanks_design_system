@@ -266,7 +266,9 @@ class ThanksCard extends StatelessWidget {
                     Row(
                       spacing: ThanksSpacing.medium,
                       children: [
-                        Text(title!, style: textTheme.titleMedium),
+                        Flexible(
+                          child: Text(title!, style: textTheme.titleMedium),
+                        ),
                         ?titleWidget,
                       ],
                     ),
@@ -275,10 +277,12 @@ class ThanksCard extends StatelessWidget {
                     Row(
                       spacing: ThanksSpacing.medium,
                       children: [
-                        Text(
-                          subtitle!,
-                          style: textTheme.bodySmall?.copyWith(
-                            color: ThanksTheme.of(context).textSecondary,
+                        Flexible(
+                          child: Text(
+                            subtitle!,
+                            style: textTheme.bodySmall?.copyWith(
+                              color: ThanksTheme.of(context).textSecondary,
+                            ),
                           ),
                         ),
                         ?subtitleWidget,

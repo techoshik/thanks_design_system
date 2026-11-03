@@ -142,7 +142,7 @@ class ThanksImageView extends StatelessWidget {
         width: _effectiveWidth,
         height: _effectiveHeight,
         fit: fit,
-        errorBuilder: (_, __, ___) => buildFallback(),
+        errorBuilder: (_, _, _) => buildFallback(),
       );
     } else {
       content = Image.network(
@@ -165,7 +165,7 @@ class ThanksImageView extends StatelessWidget {
             ),
           );
         },
-        errorBuilder: (_, __, ___) => buildFallback(),
+        errorBuilder: (_, _, _) => buildFallback(),
       );
     }
 

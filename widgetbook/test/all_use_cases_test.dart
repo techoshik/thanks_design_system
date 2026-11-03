@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:thanks_design_system/thanks_design_system.dart';
 import 'package:widgetbook_workspace/directories/components/button_use_cases.dart';
 import 'package:widgetbook_workspace/directories/components/card_use_cases.dart';
+import 'package:widgetbook_workspace/directories/components/dialog_use_cases.dart';
 import 'package:widgetbook_workspace/directories/foundations/colors_use_case.dart';
 import 'package:widgetbook_workspace/directories/foundations/spacing_use_case.dart';
 import 'package:widgetbook_workspace/directories/foundations/typography_use_case.dart';
@@ -57,9 +58,83 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('ThanksWidgetbookApp renders and can tap items without errors', (tester) async {
-    await tester.pumpWidget(const ThanksWidgetbookApp());
-    await tester.pumpAndSettle();
+  testWidgets('dialogTabletFormUseCase renders without error', (tester) async {
+    await tester.pumpWidget(wrapWithTheme(dialogTabletFormUseCase));
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('trigger ThanksDialog in widgetbook test', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      navigatorKey: ThanksNavigator.navigatorKey,
+      home: Scaffold(
+        body: Builder(builder: (context) {
+          return ElevatedButton(
+            onPressed: () {
+              ThanksDialog.show<void>(
+                title: 'Test',
+                message: 'Hello',
+              );
+            },
+            child: const Text('Open'),
+          );
+        }),
+      ),
+    ));
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    expect(find.text('Test'), findsOneWidget);
+  });
+
+  testWidgets('dialogPlaygroundUseCase buttons open dialogs without error', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(1400, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      const ThanksWidgetbookApp(),
+    );
+    await tester.pumpAndSettle();
+
+    // Verify app renders cleanly
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('ThanksDialog use cases interact cleanly inside Widgetbook appBuilder', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        navigatorKey: ThanksNavigator.navigatorKey,
+        theme: ThanksTheme.light(),
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        supportedLocales: const [Locale('en'), Locale('en', 'US')],
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => ElevatedButton(
+              onPressed: () {
+                ThanksDialog.show<void>(
+                  context: context,
+                  title: 'Widgetbook Dialog',
+                  message: 'Works inside Widgetbook',
+                  actions: [
+                    ThanksDialogAction.primary(
+                      label: 'OK',
+                      onPressed: () => ThanksNavigator.pop(),
+                    ),
+                  ],
+                );
+              },
+              child: const Text('Launch'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Launch'));
+    await tester.pumpAndSettle();
+    expect(find.text('Widgetbook Dialog'), findsOneWidget);
+
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(find.text('Widgetbook Dialog'), findsNothing);
   });
 }

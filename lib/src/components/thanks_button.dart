@@ -218,11 +218,11 @@ class _ButtonChild extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final content = <Widget>[
-      if (leadingIcon != null) leadingIcon!,
+      ?leadingIcon,
       if (leadingIcon != null) ThanksSpacing.spaceSmall,
       Text(label),
       if (trailingIcon != null) ThanksSpacing.spaceSmall,
-      if (trailingIcon != null) trailingIcon!,
+      ?trailingIcon,
     ];
 
     return Stack(
