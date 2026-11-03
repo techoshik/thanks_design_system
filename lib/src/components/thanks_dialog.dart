@@ -81,6 +81,7 @@ abstract final class ThanksDialog {
     List<ThanksDialogAction> actions = const [],
     bool barrierDismissible = true,
     bool scrollable = true,
+    bool wrapContentInCard = true,
     EdgeInsetsGeometry? contentPadding,
     ThanksCardSpacing contentCardPadding = ThanksCardSpacing.medium,
     FitSize maxFitSize = FitSize.mobile,
@@ -180,13 +181,15 @@ abstract final class ThanksDialog {
                 children: [
                   if (message != null) Text(message),
                   if (content != null)
-                    ThanksCard(
-                      variant: ThanksCardVariant.filledOutlined,
-                      padding: contentCardPadding,
-                      margin: ThanksCardSpacing.none,
-                      radius: .small,
-                      child: content,
-                    ),
+                    wrapContentInCard
+                        ? ThanksCard(
+                            variant: ThanksCardVariant.filledOutlined,
+                            padding: contentCardPadding,
+                            margin: ThanksCardSpacing.none,
+                            radius: .small,
+                            child: content,
+                          )
+                        : content,
                 ],
               ),
               actionsPadding: actionWidgets == null

@@ -25,7 +25,12 @@ Widget dialogPlaygroundUseCase(BuildContext context) {
   );
 
   final useCustomContent = context.knobs.boolean(
-    label: 'Use Custom Content (Card)',
+    label: 'Use Custom Content',
+    initialValue: true,
+  );
+
+  final wrapContentInCard = context.knobs.boolean(
+    label: 'Wrap Content in Card',
     initialValue: true,
   );
 
@@ -95,6 +100,7 @@ Widget dialogPlaygroundUseCase(BuildContext context) {
           : null,
       scrollable: scrollable,
       barrierDismissible: barrierDismissible,
+      wrapContentInCard: wrapContentInCard,
       contentCardPadding: contentCardPadding,
       maxFitSize: maxFitSize,
       actions: showActions
