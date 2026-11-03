@@ -167,7 +167,10 @@ abstract final class ThanksDialog {
             },
             child: AlertDialog(
               scrollable: scrollable,
-              constraints: BoxConstraints(maxWidth: maxFitSize.maxWidth),
+              constraints: BoxConstraints(
+                minWidth: maxFitSize.maxWidth,
+                maxWidth: maxFitSize.maxWidth,
+              ),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(ThanksSpacing.radiusMedium),
               ),
@@ -176,14 +179,10 @@ abstract final class ThanksDialog {
               contentPadding: contentPadding ?? ThanksSpacing.insetMedium,
               content: body,
               actionsPadding: actionWidgets == null
-                  ? null
+                  ? .zero
                   : content == null
                   ? ThanksSpacing.insetMedium
-                  : EdgeInsets.only(
-                      left: ThanksSpacing.medium,
-                      right: ThanksSpacing.medium,
-                      bottom: ThanksSpacing.medium,
-                    ),
+                  : ThanksSpacing.insetMediumTop0,
               actions: actionWidgets,
             ),
           ),
@@ -200,11 +199,13 @@ abstract final class ThanksDialog {
     String cancelLabel = 'Cancel',
     bool isDestructive = false,
     bool barrierDismissible = true,
+    FitSize maxFitSize = FitSize.mobile,
   }) async {
     final result = await show<bool>(
       title: title,
       message: message,
       barrierDismissible: barrierDismissible,
+      maxFitSize: maxFitSize,
       actions: [
         ThanksDialogAction.secondary(
           label: cancelLabel,
@@ -231,11 +232,13 @@ abstract final class ThanksDialog {
     required String message,
     String acknowledgeLabel = 'OK',
     bool barrierDismissible = true,
+    FitSize maxFitSize = FitSize.mobile,
   }) {
     return show<void>(
       title: title,
       message: message,
       barrierDismissible: barrierDismissible,
+      maxFitSize: maxFitSize,
       actions: [
         ThanksDialogAction.primary(
           label: acknowledgeLabel,
