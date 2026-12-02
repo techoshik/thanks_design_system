@@ -1,8 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:fit_it/fit_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../foundations/spacing.dart';
+import '../foundations/theme.dart';
 import '../navigation/thanks_navigator.dart';
 import 'thanks_card.dart';
 
@@ -299,6 +302,145 @@ abstract final class ThanksDialog {
         maxChildSize: maxSize,
         builder: (_, _) => child,
       ),
+    );
+  }
+
+  /// Shows a full-height responsive side-panel dialog anchored on the right
+  /// on tablet/desktop screens and full-screen on mobile viewports.
+  static Future<T?> showResponsive<T>({
+    BuildContext? context,
+    required Widget child,
+    bool barrierDismissible = true,
+    bool useRootNavigator = true,
+    String? title,
+    VoidCallback? onClose,
+    bool showCloseButton = true,
+    required FitSize maxFitSize,
+    List<ThanksDialogAction> actions = const [],
+  }) {
+    final effectiveContext = context ?? ThanksNavigator.currentContext;
+    if (effectiveContext == null) {
+      assert(
+        false,
+        'ThanksDialog requires a configured ThanksNavigator with an active context, or a non-null context argument.',
+      );
+      return Future<T?>.value(null);
+    }
+
+    return showDialog<T>(
+      context: effectiveContext,
+      useRootNavigator: useRootNavigator,
+      barrierDismissible: barrierDismissible,
+      builder: (dialogContext) {
+        final size = MediaQuery.sizeOf(dialogContext);
+        final isMobile = FitSize.parse(size.width).isMobile;
+        final panelWidth = isMobile
+            ? size.width
+            : math.min(size.width, maxFitSize.maxWidth);
+        final thanksTheme = ThanksTheme.of(dialogContext);
+        final textTheme = Theme.of(dialogContext).textTheme;
+        final borderRadius = isMobile
+            ? BorderRadius.zero
+            : BorderRadius.horizontal(
+                left: Radius.circular(thanksTheme.spacing.radiusMedium),
+              );
+        final hasHeader = title != null || showCloseButton;
+
+        void dismiss() {
+          if (onClose != null) {
+            onClose();
+          } else {
+            ThanksNavigator.pop();
+          }
+        }
+
+        return Shortcuts(
+          shortcuts: {
+            const SingleActivator(LogicalKeyboardKey.escape): barrierDismissible
+                ? const _DismissDialogIntent()
+                : const _IgnoreDialogDismissIntent(),
+          },
+          child: Actions(
+            actions: {
+              _DismissDialogIntent: CallbackAction<_DismissDialogIntent>(
+                onInvoke: (_) {
+                  dismiss();
+                  return null;
+                },
+              ),
+              _IgnoreDialogDismissIntent:
+                  CallbackAction<_IgnoreDialogDismissIntent>(
+                    onInvoke: (_) => null,
+                  ),
+            },
+            child: Dialog(
+              insetPadding: EdgeInsets.zero,
+              alignment: isMobile ? Alignment.center : Alignment.centerRight,
+              backgroundColor: thanksTheme.surface.panel,
+              shape: RoundedRectangleBorder(borderRadius: borderRadius),
+              clipBehavior: Clip.antiAlias,
+              child: SizedBox(
+                key: const Key('thanks_responsive_dialog_panel'),
+                width: panelWidth,
+                height: double.infinity,
+                child: FitContainer(
+                  maxFitSize: isMobile ? null : maxFitSize,
+                  child: SafeArea(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (hasHeader) ...[
+                          Padding(
+                            padding: thanksTheme.spacing.insetMedium,
+                            child: Row(
+                              children: [
+                                if (title != null)
+                                  Expanded(
+                                    child: Text(
+                                      title,
+                                      style: textTheme.titleLarge,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  )
+                                else
+                                  const Spacer(),
+                                if (showCloseButton)
+                                  IconButton.filledTonal(
+                                    tooltip: 'Close',
+                                    onPressed: dismiss,
+                                    icon: const Icon(Icons.close),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          Divider(height: 1, color: thanksTheme.borderSubtle),
+                        ],
+                        Expanded(child: child),
+                        if (actions.isNotEmpty) ...[
+                          Divider(height: 1, color: thanksTheme.borderSubtle),
+                          Padding(
+                            padding: thanksTheme.spacing.insetMedium,
+                            child: Wrap(
+                              alignment: WrapAlignment.end,
+                              spacing: thanksTheme.spacing.small,
+                              runSpacing: thanksTheme.spacing.small,
+                              children: [
+                                for (final action in actions)
+                                  _DialogActionButton(action: action),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

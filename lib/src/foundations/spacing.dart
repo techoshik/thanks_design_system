@@ -32,7 +32,7 @@ abstract final class ThanksSpacing {
   /// Centered maximum width for operational lists and workspace content.
   static const FitSize contentWidthWorkspace = FitSize.desktop;
 
-  static const double inputFieldWidthFilter = 240;
+  static const double inputFieldWidthFilter = 200;
 
   static const inputContentPadding = EdgeInsets.symmetric(
     horizontal: medium,
