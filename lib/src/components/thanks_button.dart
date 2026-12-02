@@ -7,7 +7,7 @@ import '../foundations/spacing.dart';
 enum ThanksButtonVariant { text, filled, outlined }
 
 /// The semantic color used by [ThanksButton].
-enum ThanksButtonColor { primary, secondary, tertiary }
+enum ThanksButtonColor { primary, secondary, tertiary, error }
 
 /// A common action button with Thanks defaults from the active [ThemeData].
 ///
@@ -82,19 +82,24 @@ class ThanksButton extends StatelessWidget {
         colorScheme.tertiary,
         colorScheme.onTertiary,
       ),
+      ThanksButtonColor.error => (colorScheme.error, colorScheme.onError),
     };
 
     final buttonStyle = _buttonStyle(
       backgroundColor: backgroundColor,
       foregroundColor: foregroundColor,
     );
+    final indicatorColor =
+        buttonStyle.foregroundColor?.resolve(const <WidgetState>{}) ??
+        (variant == ThanksButtonVariant.filled
+            ? foregroundColor
+            : backgroundColor);
     if (_isIconOnly || _isAdaptiveIconOnly(context)) {
       return _buildIconButton(
         icon: _isIconOnly ? _icon! : leadingIcon!,
         tooltip: _isIconOnly ? _tooltip! : label!,
         buttonStyle: buttonStyle,
-        backgroundColor: backgroundColor,
-        foregroundColor: foregroundColor,
+        indicatorColor: indicatorColor,
       );
     }
 
@@ -103,11 +108,7 @@ class ThanksButton extends StatelessWidget {
       isLoading: isLoading,
       leadingIcon: leadingIcon,
       trailingIcon: trailingIcon,
-      color:
-          variant == ThanksButtonVariant.text ||
-              variant == ThanksButtonVariant.outlined
-          ? backgroundColor
-          : foregroundColor,
+      color: indicatorColor,
     );
 
     final button = switch (variant) {
@@ -154,24 +155,21 @@ class ThanksButton extends StatelessWidget {
         side: WidgetStatePropertyAll(BorderSide(color: backgroundColor)),
       ),
     };
-    return style == null ? base : base.merge(style!);
+    return style == null ? base : style!.merge(base);
   }
 
   Widget _buildIconButton({
     required Widget icon,
     required String tooltip,
     required ButtonStyle buttonStyle,
-    required Color backgroundColor,
-    required Color foregroundColor,
+    required Color indicatorColor,
   }) {
     final effectiveIcon = isLoading
         ? SizedBox.square(
             dimension: 18,
             child: CircularProgressIndicator(
               strokeWidth: 2,
-              color: variant == ThanksButtonVariant.filled
-                  ? foregroundColor
-                  : backgroundColor,
+              color: indicatorColor,
             ),
           )
         : icon;

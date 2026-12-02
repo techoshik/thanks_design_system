@@ -160,6 +160,36 @@ Widget buttonAllVariantsUseCase(BuildContext context) {
             ),
             spacing.spaceMedium,
             Text(
+              'Error Color',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            spacing.spaceSmall,
+            Wrap(
+              spacing: spacing.medium,
+              runSpacing: spacing.medium,
+              children: [
+                ThanksButton(
+                  label: 'Filled Error',
+                  color: ThanksButtonColor.error,
+                  variant: ThanksButtonVariant.filled,
+                  onPressed: () {},
+                ),
+                ThanksButton(
+                  label: 'Outlined Error',
+                  color: ThanksButtonColor.error,
+                  variant: ThanksButtonVariant.outlined,
+                  onPressed: () {},
+                ),
+                ThanksButton(
+                  label: 'Text Error',
+                  color: ThanksButtonColor.error,
+                  variant: ThanksButtonVariant.text,
+                  onPressed: () {},
+                ),
+              ],
+            ),
+            spacing.spaceMedium,
+            Text(
               'Icon Buttons',
               style: Theme.of(context).textTheme.titleMedium,
             ),
