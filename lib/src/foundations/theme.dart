@@ -246,6 +246,7 @@ class ThanksTheme extends ThemeExtension<ThanksTheme> {
     final inputTheme = InputDecorationTheme(
       border: inputBorder,
       enabledBorder: inputBorder,
+      disabledBorder: inputBorder,
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(ThanksSpacing.radiusSmall),
         borderSide: BorderSide(color: brand.primary),
@@ -261,7 +262,6 @@ class ThanksTheme extends ThemeExtension<ThanksTheme> {
         borderSide: const BorderSide(color: ThanksColors.danger),
         gapPadding: 0,
       ),
-      disabledBorder: InputBorder.none,
       alignLabelWithHint: true,
       filled: true,
       fillColor: thanksTheme.surface.input,
