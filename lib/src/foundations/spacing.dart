@@ -16,8 +16,8 @@ abstract final class ThanksSpacing {
   static const double iconLarge = 60;
 
   static const double appBarHeight = 64;
-  static const double inputHeight = 44;
-  static const double buttonHeight = inputHeight - 8;
+  static const double inputHeight = 40;
+  static const double buttonHeight = inputHeight - 4;
 
   static const double navigationDrawerWidthLeft = 260;
   static const double navigationDrawerWidthRight = 360;
