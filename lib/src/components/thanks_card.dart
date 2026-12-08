@@ -172,7 +172,11 @@ class ThanksCard extends StatelessWidget {
   final bool showDivider;
 
   bool get _hasHeader =>
-      title != null || subtitle != null || actions.isNotEmpty;
+      title != null ||
+      titleWidget != null ||
+      subtitle != null ||
+      subtitleWidget != null ||
+      actions.isNotEmpty;
 
   @override
   Widget build(BuildContext context) {
@@ -256,7 +260,10 @@ class ThanksCard extends StatelessWidget {
             ThanksSpacing.spaceMedium,
           ],
 
-          if (title != null || subtitle != null)
+          if (title != null ||
+              titleWidget != null ||
+              subtitle != null ||
+              subtitleWidget != null)
             Expanded(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -266,9 +273,10 @@ class ThanksCard extends StatelessWidget {
                     Row(
                       spacing: ThanksSpacing.medium,
                       children: [
-                        Flexible(
-                          child: Text(title!, style: textTheme.titleMedium),
-                        ),
+                        if (title != null)
+                          Flexible(
+                            child: Text(title!, style: textTheme.titleMedium),
+                          ),
                         ?titleWidget,
                       ],
                     ),
@@ -277,14 +285,15 @@ class ThanksCard extends StatelessWidget {
                     Row(
                       spacing: ThanksSpacing.medium,
                       children: [
-                        Flexible(
-                          child: Text(
-                            subtitle!,
-                            style: textTheme.bodySmall?.copyWith(
-                              color: ThanksTheme.of(context).textSecondary,
+                        if (subtitle != null)
+                          Flexible(
+                            child: Text(
+                              subtitle!,
+                              style: textTheme.bodySmall?.copyWith(
+                                color: ThanksTheme.of(context).textSecondary,
+                              ),
                             ),
                           ),
-                        ),
                         ?subtitleWidget,
                       ],
                     ),
