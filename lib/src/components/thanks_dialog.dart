@@ -319,7 +319,7 @@ abstract final class ThanksDialog {
     VoidCallback? onClose,
     bool showCloseButton = true,
     required FitSize maxFitSize,
-    List<ThanksDialogAction> actions = const [],
+    List<Widget> actions = const [],
   }) {
     final effectiveContext = context ?? ThanksNavigator.currentContext;
     if (effectiveContext == null) {
@@ -453,10 +453,7 @@ abstract final class ThanksDialog {
                                 ? Row(
                                     mainAxisSize: MainAxisSize.min,
                                     spacing: thanksTheme.spacing.small,
-                                    children: [
-                                      for (final action in actions)
-                                        _DialogActionButton(action: action),
-                                    ],
+                                    children: actions,
                                   )
                                 : null,
                           ),

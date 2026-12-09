@@ -341,12 +341,14 @@ Widget dialogResponsiveUseCase(BuildContext context) {
       actions: showActions
           ? [
               if (multipleActions)
-                ThanksDialogAction.secondary(
+                ThanksButton(
                   label: 'Cancel',
+                  variant: ThanksButtonVariant.outlined,
                   onPressed: () => ThanksNavigator.pop(),
                 ),
-              ThanksDialogAction.primary(
+              ThanksButton(
                 label: 'Save',
+                variant: ThanksButtonVariant.filled,
                 onPressed: () => ThanksNavigator.pop(),
               ),
             ]

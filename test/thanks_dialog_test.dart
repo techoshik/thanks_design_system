@@ -76,9 +76,9 @@ void main() {
                 maxFitSize: FitSize.tablet,
                 child: const Text('Panel Body'),
                 actions: [
-                  ThanksDialogAction.primary(
-                    label: 'Save',
+                  FilledButton(
                     onPressed: () => ThanksNavigator.pop('saved'),
+                    child: const Text('Save'),
                   ),
                 ],
               );
@@ -149,13 +149,13 @@ void main() {
                   maxFitSize: FitSize.tablet,
                   child: const Text('Body'),
                   actions: [
-                    ThanksDialogAction.secondary(
-                      label: 'Cancel',
+                    OutlinedButton(
                       onPressed: () => ThanksNavigator.pop(),
+                      child: const Text('Cancel'),
                     ),
-                    ThanksDialogAction.primary(
-                      label: 'Save',
+                    FilledButton(
                       onPressed: () => ThanksNavigator.pop(),
+                      child: const Text('Save'),
                     ),
                   ],
                 );
