@@ -66,7 +66,7 @@ class ThanksButton extends StatelessWidget {
   final Widget? _icon;
   final String? _tooltip;
 
-  bool get _isIconOnly => _icon != null;
+  bool get _isIconOnly => _icon != null && (label == null || label!.isEmpty);
 
   @override
   Widget build(BuildContext context) {
@@ -96,15 +96,15 @@ class ThanksButton extends StatelessWidget {
             : backgroundColor);
     if (_isIconOnly || _isAdaptiveIconOnly(context)) {
       return _buildIconButton(
-        icon: _isIconOnly ? _icon! : leadingIcon!,
-        tooltip: _isIconOnly ? _tooltip! : label!,
+        icon: _icon ?? leadingIcon ?? trailingIcon ?? const SizedBox.shrink(),
+        tooltip: _tooltip ?? label ?? '',
         buttonStyle: buttonStyle,
         indicatorColor: indicatorColor,
       );
     }
 
     final child = _ButtonChild(
-      label: label!,
+      label: label ?? '',
       isLoading: isLoading,
       leadingIcon: leadingIcon,
       trailingIcon: trailingIcon,
