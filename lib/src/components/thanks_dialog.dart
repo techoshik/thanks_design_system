@@ -313,6 +313,9 @@ abstract final class ThanksDialog {
     bool barrierDismissible = true,
     bool useRootNavigator = true,
     String? title,
+    Widget? titleWidget,
+    String? subtitle,
+    Widget? subtitleWidget,
     VoidCallback? onClose,
     bool showCloseButton = true,
     required FitSize maxFitSize,
@@ -344,7 +347,13 @@ abstract final class ThanksDialog {
             : BorderRadius.horizontal(
                 left: Radius.circular(thanksTheme.spacing.radiusMedium),
               );
-        final hasHeader = title != null || showCloseButton;
+        final hasHeader =
+            title != null ||
+            titleWidget != null ||
+            subtitle != null ||
+            subtitleWidget != null ||
+            showCloseButton ||
+            actions.isNotEmpty;
 
         void dismiss() {
           if (onClose != null) {
@@ -390,48 +399,70 @@ abstract final class ThanksDialog {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         if (hasHeader) ...[
-                          Padding(
-                            padding: thanksTheme.spacing.insetMedium,
-                            child: Row(
-                              children: [
-                                if (title != null)
-                                  Expanded(
-                                    child: Text(
-                                      title,
-                                      style: textTheme.titleLarge,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  )
-                                else
-                                  const Spacer(),
-                                if (showCloseButton)
-                                  IconButton.filledTonal(
+                          ListTile(
+                            contentPadding: thanksTheme.spacing.insetMedium,
+                            minLeadingWidth: 50,
+                            leading: showCloseButton
+                                ? IconButton.filledTonal(
                                     tooltip: 'Close',
                                     onPressed: dismiss,
-                                    icon: const Icon(Icons.close),
-                                  ),
-                              ],
-                            ),
+                                    icon: const Icon(Icons.arrow_back),
+                                  )
+                                : null,
+                            title: title != null || titleWidget != null
+                                ? Row(
+                                    spacing: thanksTheme.spacing.medium,
+                                    children: [
+                                      if (title != null)
+                                        Flexible(
+                                          child: Text(
+                                            title,
+                                            style: textTheme.titleLarge,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      if (titleWidget != null)
+                                        Flexible(child: titleWidget),
+                                    ],
+                                  )
+                                : null,
+                            subtitle: subtitle != null || subtitleWidget != null
+                                ? Row(
+                                    spacing: thanksTheme.spacing.medium,
+                                    children: [
+                                      if (subtitle != null)
+                                        Flexible(
+                                          child: Text(
+                                            subtitle,
+                                            style: textTheme.bodySmall
+                                                ?.copyWith(
+                                                  color:
+                                                      thanksTheme.textSecondary,
+                                                ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      if (subtitleWidget != null)
+                                        Flexible(child: subtitleWidget),
+                                    ],
+                                  )
+                                : null,
+                            trailing: actions.isNotEmpty
+                                ? Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    spacing: thanksTheme.spacing.small,
+                                    children: [
+                                      for (final action in actions)
+                                        _DialogActionButton(action: action),
+                                    ],
+                                  )
+                                : null,
                           ),
                           Divider(height: 1, color: thanksTheme.borderSubtle),
                         ],
                         Expanded(child: child),
-                        if (actions.isNotEmpty) ...[
-                          Divider(height: 1, color: thanksTheme.borderSubtle),
-                          Padding(
-                            padding: thanksTheme.spacing.insetMedium,
-                            child: Wrap(
-                              alignment: WrapAlignment.end,
-                              spacing: thanksTheme.spacing.small,
-                              runSpacing: thanksTheme.spacing.small,
-                              children: [
-                                for (final action in actions)
-                                  _DialogActionButton(action: action),
-                              ],
-                            ),
-                          ),
-                        ],
                       ],
                     ),
                   ),

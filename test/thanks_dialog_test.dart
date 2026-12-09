@@ -134,4 +134,134 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Mobile Panel'), findsNothing);
   });
+
+  testWidgets(
+    'ThanksDialog.showResponsive shows back arrow on left and actions in spaced Row on right',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(1280, 800));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      await tester.pumpWidget(
+        buildApp((context) => ElevatedButton(
+              onPressed: () {
+                ThanksDialog.showResponsive<void>(
+                  title: 'Edit Item',
+                  maxFitSize: FitSize.tablet,
+                  child: const Text('Body'),
+                  actions: [
+                    ThanksDialogAction.secondary(
+                      label: 'Cancel',
+                      onPressed: () => ThanksNavigator.pop(),
+                    ),
+                    ThanksDialogAction.primary(
+                      label: 'Save',
+                      onPressed: () => ThanksNavigator.pop(),
+                    ),
+                  ],
+                );
+              },
+              child: const Text('Open'),
+            )),
+      );
+
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+
+      final backIconFinder = find.byIcon(Icons.arrow_back);
+      expect(backIconFinder, findsOneWidget);
+      expect(find.byIcon(Icons.close), findsNothing);
+
+      final backRect = tester.getRect(backIconFinder);
+      final titleRect = tester.getRect(find.text('Edit Item'));
+      final cancelRect = tester.getRect(find.text('Cancel'));
+      final saveRect = tester.getRect(find.text('Save'));
+
+      // Back arrow is on the left of the title, and actions are on the right.
+      expect(backRect.right, lessThan(titleRect.left));
+      expect(titleRect.right, lessThanOrEqualTo(cancelRect.left));
+      expect(cancelRect.right, lessThan(saveRect.left));
+      // Actions are in the same header row as the title and back button.
+      expect(cancelRect.center.dy, closeTo(backRect.center.dy, 4));
+      expect(saveRect.center.dy, closeTo(backRect.center.dy, 4));
+
+      // Verify the actions have small spacing between them.
+      final cancelButtonRect = tester.getRect(find.byType(OutlinedButton));
+      final saveButtonRect = tester.getRect(find.byType(FilledButton));
+      expect(
+        saveButtonRect.left - cancelButtonRect.right,
+        closeTo(ThanksSpacing.small, 0.5),
+      );
+    },
+  );
+
+  testWidgets(
+    'ThanksDialog.showResponsive renders titleWidget after title with medium spacing',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(1280, 800));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      await tester.pumpWidget(
+        buildApp((context) => ElevatedButton(
+              onPressed: () {
+                ThanksDialog.showResponsive<void>(
+                  title: 'Order #123',
+                  titleWidget: const Text('Pending'),
+                  maxFitSize: FitSize.tablet,
+                  child: const Text('Body'),
+                );
+              },
+              child: const Text('Open'),
+            )),
+      );
+
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+
+      final titleRect = tester.getRect(find.text('Order #123'));
+      final badgeRect = tester.getRect(find.text('Pending'));
+
+      expect(
+        badgeRect.left - titleRect.right,
+        closeTo(ThanksSpacing.medium, 0.5),
+      );
+      expect(badgeRect.center.dy, closeTo(titleRect.center.dy, 2));
+    },
+  );
+
+  testWidgets(
+    'ThanksDialog.showResponsive renders subtitle and subtitleWidget below title',
+    (tester) async {
+      await tester.binding.setSurfaceSize(const Size(1280, 800));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      await tester.pumpWidget(
+        buildApp((context) => ElevatedButton(
+              onPressed: () {
+                ThanksDialog.showResponsive<void>(
+                  title: 'Order #123',
+                  subtitle: 'Created today',
+                  subtitleWidget: const Text('VIP'),
+                  maxFitSize: FitSize.tablet,
+                  child: const Text('Body'),
+                );
+              },
+              child: const Text('Open'),
+            )),
+      );
+
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+
+      final titleRect = tester.getRect(find.text('Order #123'));
+      final subtitleRect = tester.getRect(find.text('Created today'));
+      final subtitleWidgetRect = tester.getRect(find.text('VIP'));
+
+      expect(subtitleRect.top, greaterThanOrEqualTo(titleRect.bottom));
+      expect(
+        subtitleWidgetRect.left - subtitleRect.right,
+        closeTo(ThanksSpacing.medium, 0.5),
+      );
+      expect(subtitleWidgetRect.center.dy, closeTo(subtitleRect.center.dy, 2));
+    },
+  );
 }

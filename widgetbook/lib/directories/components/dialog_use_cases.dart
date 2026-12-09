@@ -265,6 +265,157 @@ Widget dialogTabletFormUseCase(BuildContext context) {
   );
 }
 
+Widget dialogResponsiveUseCase(BuildContext context) {
+  final thanksTheme = ThanksTheme.of(context);
+  final spacing = thanksTheme.spacing;
+
+  final maxFitSize = context.knobs.object.dropdown<FitSize>(
+    label: 'maxFitSize',
+    options: FitSize.values,
+    initialOption: FitSize.tablet,
+    labelBuilder: (s) =>
+        '${s.name} (${s.maxWidth == double.infinity ? 'Infinity' : '${s.maxWidth.toInt()}px'})',
+  );
+
+  final title = context.knobs.string(
+    label: 'Title',
+    initialValue: 'Order #1042',
+  );
+
+  final showTitleWidget = context.knobs.boolean(
+    label: 'Show Title Widget',
+    initialValue: true,
+  );
+
+  final subtitle = context.knobs.string(
+    label: 'Subtitle',
+    initialValue: 'Created 2 hours ago by Alex',
+  );
+
+  final showSubtitleWidget = context.knobs.boolean(
+    label: 'Show Subtitle Widget',
+    initialValue: true,
+  );
+
+  final showCloseButton = context.knobs.boolean(
+    label: 'Show Close Button',
+    initialValue: true,
+  );
+
+  final barrierDismissible = context.knobs.boolean(
+    label: 'Barrier Dismissible',
+    initialValue: true,
+  );
+
+  final showActions = context.knobs.boolean(
+    label: 'Show Actions',
+    initialValue: true,
+  );
+
+  final multipleActions = context.knobs.boolean(
+    label: 'Multiple Actions',
+    initialValue: true,
+  );
+
+  void openResponsiveDialog() {
+    ThanksDialog.showResponsive<void>(
+      context: context,
+      useRootNavigator: false,
+      title: title.isEmpty ? null : title,
+      titleWidget: showTitleWidget
+          ? const ThanksStatusBadge(
+              label: 'Published',
+              tone: ThanksBadgeTone.success,
+            )
+          : null,
+      subtitle: subtitle.isEmpty ? null : subtitle,
+      subtitleWidget: showSubtitleWidget
+          ? const ThanksStatusBadge(
+              label: 'v2.4',
+              tone: ThanksBadgeTone.neutral,
+            )
+          : null,
+      showCloseButton: showCloseButton,
+      barrierDismissible: barrierDismissible,
+      maxFitSize: maxFitSize,
+      actions: showActions
+          ? [
+              if (multipleActions)
+                ThanksDialogAction.secondary(
+                  label: 'Cancel',
+                  onPressed: () => ThanksNavigator.pop(),
+                ),
+              ThanksDialogAction.primary(
+                label: 'Save',
+                onPressed: () => ThanksNavigator.pop(),
+              ),
+            ]
+          : const [],
+      child: ListView(
+        padding: spacing.insetMedium,
+        children: [
+          Text(
+            'Responsive Side-Panel / Full-Screen Dialog',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          spacing.spaceSmall,
+          Text(
+            'Docks on the right on tablet/desktop up to maxFitSize (${maxFitSize.name}) and fills the viewport on mobile.',
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: thanksTheme.textSecondary,
+            ),
+          ),
+          spacing.spaceMedium,
+          const TextField(
+            decoration: InputDecoration(
+              labelText: 'Customer Name',
+              hintText: 'Enter customer name',
+            ),
+          ),
+          spacing.spaceSmall,
+          const TextField(
+            decoration: InputDecoration(
+              labelText: 'Notes',
+              hintText: 'Add internal notes...',
+            ),
+            maxLines: 3,
+          ),
+        ],
+      ),
+    );
+  }
+
+  return Center(
+    child: Padding(
+      padding: EdgeInsets.all(spacing.medium),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            'ThanksDialog.showResponsive()',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          spacing.spaceSmall,
+          Text(
+            'Left back button, title + optional titleWidget, subtitle + optional subtitleWidget, and right-aligned header actions.',
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: thanksTheme.textSecondary,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          spacing.spaceMedium,
+          ThanksButton(
+            label: 'Open Responsive Dialog',
+            variant: ThanksButtonVariant.filled,
+            leadingIcon: const Icon(Icons.view_sidebar_outlined),
+            onPressed: openResponsiveDialog,
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
 class _DialogPlaygroundView extends StatelessWidget {
   const _DialogPlaygroundView({
     required this.maxFitSize,

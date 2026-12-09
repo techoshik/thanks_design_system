@@ -160,6 +160,10 @@ class ThanksWidgetbookApp extends StatelessWidget {
                   name: 'Tablet Form (800px)',
                   builder: dialogTabletFormUseCase,
                 ),
+                WidgetbookUseCase(
+                  name: 'Responsive Side Panel',
+                  builder: dialogResponsiveUseCase,
+                ),
               ],
             ),
           ],
